@@ -28,6 +28,8 @@ jobs:
           mkdir site
           cp index.html logic.js pos.js sw.js manifest.webmanifest site/
           cp -r icons site/
+          mkdir -p site/img
+          cp *.webp site/img/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
