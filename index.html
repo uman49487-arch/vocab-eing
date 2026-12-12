@@ -115,9 +115,6 @@ h1{font-family:Sriracha,Itim,cursive;font-size:26px}
 input{background:#fff;border-color:#d9d4bf}
 
 /* word pictures and correct-answer celebration */
-.pic{font-size:clamp(84px,26vw,120px);line-height:1;margin-bottom:12px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.12))}
-.pic[hidden]{display:none}
-.qword .pic{font-size:64px;margin:0 0 6px}
 .sticker{position:absolute;left:-10px;top:-18px;width:58px;height:58px;border-radius:50%;background:#ffd84d;color:#b8860b;font-size:36px;display:grid;place-items:center;border:3px dashed #e0b400;box-shadow:2px 3px 0 rgba(0,0,0,.25);transform:rotate(-14deg);animation:stick .35s cubic-bezier(.3,1.6,.6,1)}
 @keyframes stick{from{transform:rotate(-40deg) scale(0)}to{transform:rotate(-14deg) scale(1)}}
 .spark{position:fixed;z-index:20;pointer-events:none;font-size:20px;text-shadow:0 0 6px rgba(255,255,255,.7);animation:spark .9s ease-out forwards}
@@ -326,7 +323,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     <div class="stack">
       <button class="card" id="card" aria-live="polite">
         <span class="hole" aria-hidden="true"></span>
-        <span class="pic" id="card-pic" aria-hidden="true" hidden></span>
         <span class="en" id="card-en"></span>
         <span class="pos" id="card-pos" hidden></span>
         <span class="th" id="card-th" hidden></span>
@@ -343,7 +339,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
   <section class="view" id="view-quiz" hidden>
     <div class="score"><span id="q-score">ถูก 0 จาก 0 ข้อ</span><span>สุ่มใหม่ทุกครั้ง</span></div>
     <div class="qword">
-      <div class="pic" id="q-pic" aria-hidden="true" hidden></div>
       <div class="en" id="q-en"></div>
       <div class="pos" id="q-pos" hidden></div>
       <button class="speak" id="q-speak" aria-label="ฟังเสียง">🔊</button>
@@ -425,7 +420,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     </div>
     <div class="score"><span id="w-score">ถูก 0 จาก 0 ข้อ</span><span>สุ่มใหม่ทุกครั้ง</span></div>
     <div class="qword w-card">
-      <div class="pic" id="w-pic" aria-hidden="true" hidden></div>
       <div class="w-prompt" id="w-prompt"></div>
       <button class="w-play" type="button" id="w-play" hidden aria-label="ฟังคำ">🔊 ฟังอีกครั้ง</button>
     </div>
@@ -496,7 +490,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
 </div>
 
 <script src="logic.js"></script>
-<script src="pictures.js"></script>
 <script src="pos.js"></script>
 <script>
 {
@@ -506,9 +499,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
   const LN = { en: 'อังกฤษ', ja: 'ญี่ปุ่น' };
   let lang = 'en';
   try { if (localStorage.getItem(LANG_KEY) === 'ja') lang = 'ja'; } catch (e) {}
-  const PICS = window.PICS || {};
-  const picFor = (w) => (w && L.langOf(w) === 'en' && PICS[w.en.toLowerCase()]) || '';
-  function setPic(el, w) { const p = picFor(w); el.textContent = p; el.hidden = !p; }
   const $ = (id) => document.getElementById(id);
 
   let custom = [];            // [{id, en, th}]
@@ -586,6 +576,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     stopMatchTimer(); $('m-play').hidden = true; showMatchStart();
     $('t-run').hidden = true; $('t-result').hidden = true; $('t-setup').hidden = false;
     loadVoices();
+    buildPosChips();
   }
   document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
@@ -604,7 +595,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     const pt = posText(current);
     $('card-pos').textContent = pt.abbr; $('card-pos').hidden = !pt.abbr;
     $('card-pos-th').textContent = pt.th; $('card-pos-th').hidden = true;
-    setPic($('card-pic'), current);
     $('card-hint').hidden = false;
   }
   $('card').addEventListener('click', () => {
@@ -622,7 +612,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     const w = quizDeck.next();
     $('q-feedback').textContent = '';
     $('q-next').hidden = true;
-    $('q-pic').hidden = true;
     document.querySelectorAll('#view-quiz .qword .sticker').forEach(e => e.remove());
     const box = $('q-opts');
     box.innerHTML = '';
@@ -653,7 +642,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('q-score').textContent = 'ถูก ' + score.right + ' จาก ' + score.total + ' ข้อ';
     $('q-feedback').textContent = ok ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูก คำตอบคือ “' + quiz.word.th + '”';
     $('q-feedback').style.color = ok ? 'var(--lime)' : '#ffd1d3';
-    setPic($('q-pic'), quiz.word);
     const qp = posText(quiz.word); if (qp.th) $('q-pos').textContent = qp.th;
     if (ok) celebrate(btns[quiz.answer]);
     $('q-next').hidden = false;
@@ -749,10 +737,10 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('w-check').hidden = false; $('w-input').value = ''; $('w-input').disabled = false;
     if (!w) { $('w-prompt').textContent = 'ยังไม่มีคำ'; return; }
     if (wMode === 'write') {
-      $('w-prompt').textContent = w.th; setPic($('w-pic'), w);
+      $('w-prompt').textContent = w.th;
       $('w-play').hidden = true;
     } else {
-      $('w-prompt').textContent = 'ฟังแล้วพิมพ์คำที่ได้ยิน'; $('w-pic').hidden = true;
+      $('w-prompt').textContent = 'ฟังแล้วพิมพ์คำที่ได้ยิน';
       $('w-play').hidden = false; $('w-play').textContent = '🔊 ฟังคำ'; $('w-play').classList.add('big-play');
       speak(w.en, $('w-play'));
     }
@@ -783,7 +771,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     line.style.color = ok ? 'var(--lime)' : '#ffd1d3';
     fb.appendChild(line);
     if (g !== 'right') fb.appendChild(showWord(input, w.en, true));
-    if (wMode === 'spell') { setPic($('w-pic'), w); $('w-prompt').textContent = w.th; }
+    if (wMode === 'spell') { $('w-prompt').textContent = w.th; }
     $('w-input').disabled = true; $('w-check').hidden = true;
     $('w-override').hidden = ok; $('w-next').hidden = false;
     if (ok) celebrate($('w-next'), document.querySelector('.w-card'));
@@ -1055,9 +1043,10 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
 
   // word-type buttons in the add form
   let posTouched = false;
-  (function () {
+  function buildPosChips() {
     const box = $('add-pos'), LB = (window.VocabPOS || {}).LABELS || {};
-    L.POS_CODES.forEach(c => {
+    box.innerHTML = ''; posTouched = false;
+    L.posCodesFor(lang).forEach(c => {
       if (!LB[c]) return;
       const b = document.createElement('button'); b.type = 'button'; b.dataset.code = c;
       b.setAttribute('aria-pressed', 'false'); b.title = LB[c][1];
@@ -1065,6 +1054,9 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
       b.addEventListener('click', () => { posTouched = true; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
       box.appendChild(b);
     });
+  }
+  buildPosChips();
+  (function () {
     // suggest the type for words the app already knows, until the user picks one
     $('add-en').addEventListener('input', () => {
       if (posTouched) return;

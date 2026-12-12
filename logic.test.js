@@ -74,12 +74,6 @@ test('parseSaved survives bad input', () => {
   assert.deepStrictEqual(L.parseSaved('[{"en":"a","th":"b"},{"en":""},5]'), [{ en: 'a', th: 'b' }]);
 });
 
-test('pictures: keys are lower case', () => {
-  const { PICS } = require('./pictures.js');
-  for (const k of Object.keys(PICS)) assert.strictEqual(k, k.toLowerCase());
-  assert.ok(Object.keys(PICS).length >= 300);
-});
-
 test('rankVoices: only English, preferred accent and natural/enhanced voices first', () => {
   const v = (name, lang, localService = true) => ({ name, lang, localService, voiceURI: name });
   const voices = [v('Thai Kanya', 'th-TH'), v('eSpeak English', 'en'), v('Daniel', 'en-GB'), v('Samantha', 'en-US'),
@@ -190,4 +184,13 @@ test('normalizeAnswer keeps Japanese characters', () => {
   assert.strictEqual(L.normalizeAnswer(' ねこ。 '), 'ねこ');
   assert.strictEqual(L.gradeTyped('ねこ', '猫') === 'wrong', true);
   assert.strictEqual(L.gradeTyped('猫', ' 猫 '), 'right');
+});
+
+test('Japanese words use Japanese word types, English words use English ones', () => {
+  assert.deepStrictEqual(L.validateCustom({ en: '食べる', th: 'กิน', lang: 'ja', pos: ['jv', 'v', 'jn'] }), { en: '食べる', th: 'กิน', pos: ['jv', 'jn'], lang: 'ja' });
+  assert.deepStrictEqual(L.validateCustom({ en: 'eat', th: 'กิน', pos: ['v', 'jv'] }), { en: 'eat', th: 'กิน', pos: ['v'] });
+  assert.ok(L.posCodesFor('ja').includes('jna') && !L.posCodesFor('ja').includes('n'));
+  assert.ok(L.posCodesFor('en').includes('adj') && !L.posCodesFor('en').includes('ji'));
+  const { LABELS } = require('./pos.js');
+  for (const c of L.posCodesFor('ja').concat(L.posCodesFor('en'))) assert.ok(LABELS[c], 'label for ' + c);
 });
