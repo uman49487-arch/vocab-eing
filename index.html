@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ท่องศัพท์</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f4a3a">
+<meta name="theme-color" content="#7d0c10">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -97,11 +97,19 @@ body.has-bg header,body.has-bg .score,body.has-bg .feedback,body.has-bg .note{te
 @media (prefers-reduced-motion:reduce){.reveal{animation:none}.card{transition:none}}
 
 /* notebook-on-chalkboard look (same in light and dark) */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#3b5a40;--card:#fffdf5;--ink:#22303c;--soft:#7a8590;--line:#e5e1d0;--lime:#ffd84d;--lime-ink:#3a2c00;--on-bg:#fff;--ok:#1f9d55;--bad:#e5484d}
-body{font-family:Itim,"Noto Sans Thai",system-ui,sans-serif;background:#3b5a40 repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#9e1119;--card:#fffdf5;--ink:#22303c;--soft:#7a8590;--line:#e5e1d0;--lime:#fbe122;--lime-ink:#2b1d00;--on-bg:#fff;--ok:#1f9d55;--bad:#e5484d}
+/* devil red with gold and black accents */
+body{font-family:Itim,"Noto Sans Thai",system-ui,sans-serif;background-color:#b5141c;
+  background-image:
+    radial-gradient(circle at 25% 30%,rgba(255,222,120,.10) 0 1.5px,transparent 2px),      /* gold dust */
+    radial-gradient(circle at 75% 80%,rgba(255,255,255,.07) 0 1.5px,transparent 2px),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),  /* fine diagonal pinstripe */
+    radial-gradient(90% 55% at 50% 0%,rgba(255,200,80,.22),transparent 70%),              /* warm glow from the top */
+    linear-gradient(180deg,#d31b23 0%,#b5141c 40%,#9f111a 100%);
+  background-size:28px 28px,28px 28px,auto,auto,auto;background-attachment:fixed}
 button,input{font-family:inherit!important}
 h1{font-family:Sriracha,Itim,cursive;font-size:26px}
-.tabs{background:rgba(0,0,0,.2)}.tabs button{font-size:18px}
+.tabs{background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 1px rgba(251,225,34,.28)}.tabs button{font-size:18px}
 .card,.qword{border-radius:6px;background:#fffdf5 repeating-linear-gradient(transparent 0 39px,#cfe0f5 39px 40px);box-shadow:4px 6px 0 rgba(0,0,0,.25)}
 .card::before{content:"";position:absolute;top:0;bottom:0;left:38px;width:2px;background:#f2a1a1}
 .stack::before,.stack::after{border-radius:6px}.card .hole{display:none}
@@ -156,7 +164,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 .t-q .t-prompt.en{font-family:Sriracha,Itim,cursive;font-size:26px}
 .t-opts{display:grid;gap:8px}
 .t-opt{min-height:48px;border-radius:6px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:18px;text-align:start;padding:8px 12px;cursor:pointer}
-.t-opt[aria-pressed=true]{border-color:#3b5a40;background:#eef6ea;font-weight:700}
+.t-opt[aria-pressed=true]{border-color:#c8161e;background:#fff3c4;font-weight:700}
 .t-opts.tf{grid-template-columns:repeat(2,minmax(0,1fr))}
 .t-q.ok{outline:3px solid var(--ok)}.t-q.no{outline:3px solid var(--bad)}
 .t-ans{margin-top:8px;font-size:16px}.t-ans b{color:var(--ok)}.t-ans s{color:var(--bad)}
@@ -181,7 +189,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 
 /* opening splash */
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
- background:#2f4a3a radial-gradient(circle at 50% 40%,#3d5e4a 0,#2a4234 70%);transition:opacity .45s;cursor:pointer;font-family:Itim,sans-serif}
+ background:#7d0c10 radial-gradient(circle at 50% 40%,#b5141b 0,#6e0a0e 70%);transition:opacity .45s;cursor:pointer;font-family:Itim,sans-serif}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #splash .sp-flash{position:absolute;inset:0;background:#eef6ff;opacity:0;pointer-events:none}
 #splash .sp-flash.on{animation:sp-flash .45s ease-out}
@@ -200,7 +208,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 #splash .fill .ink{fill:#2b3a4a;stroke:#2b3a4a}
 @keyframes sp-draw{to{stroke-dashoffset:0}}
 #splash .sp-name{font-size:30px;color:#fffdf5;margin-top:6px;opacity:0;filter:blur(8px);transform:translateY(6px);transition:all .6s}
-#splash .sp-tag{font-size:15px;color:#cfe0c8;margin-top:4px;opacity:0;transition:opacity .6s .2s}
+#splash .sp-tag{font-size:15px;color:#ffe9a8;margin-top:4px;opacity:0;transition:opacity .6s .2s}
 #splash.show .sp-name{opacity:1;filter:none;transform:none}
 #splash.show .sp-tag{opacity:1}
 #splash .sp-skip{position:absolute;bottom:40px;font-size:13px;color:rgba(255,255,255,.4)}
@@ -220,31 +228,30 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 .view.need > .need-box{display:block}
 body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-ja .t-prompt.en,body.lang-ja #w-input,body.lang-ja .mine .w strong{font-family:Yomogi,"Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
 
-/* chalk buddy: walks to the card corner after reveal, turns the page */
-.buddy{position:absolute;right:-6px;bottom:-14px;z-index:3;background:none;border:0;padding:0;cursor:pointer;
+/* devil buddy: hops to the card corner after reveal, pulls the page over */
+.buddy{position:absolute;right:-10px;bottom:-16px;z-index:3;background:none;border:0;padding:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent;animation:b-in .55s cubic-bezier(.3,1.4,.5,1) both}
 .buddy[hidden]{display:none}
-.buddy svg{display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));animation:b-bob 1.6s ease-in-out .6s infinite}
-.buddy-say{position:absolute;right:58px;top:6px;background:#fffdf5;color:#263238;font:700 14px/1 Itim,system-ui;
+.buddy .b-sprite{display:block;width:150px;height:180px;background:url(img/devil_pull_smile.webp) 0 0/4500px 180px no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));animation:b-bob 1.6s ease-in-out .6s infinite}
+.buddy.flip .b-sprite{animation:none}
+.buddy-say{position:absolute;right:30px;top:-18px;background:#fffdf5;color:#263238;font:700 14px/1 Itim,system-ui;
   padding:6px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25);animation:b-say .3s .45s both}
-.b-arm-r{transform-origin:56px 58px;animation:b-wave 1.6s ease-in-out .6s infinite}
-.b-page{transform-origin:11px 13px;transform-box:view-box}
-.buddy.flip .b-arm-r{animation:b-lift .5s ease both}
-.buddy.flip .b-page{animation:b-pageflip .5s ease both}
-.buddy.flip .buddy-say{opacity:0}
+.buddy.flip .buddy-say{animation:none;opacity:0}
 .buddy.out{animation:b-out .35s ease-in both}
-@keyframes b-in{from{transform:translateX(120px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes b-out{to{transform:translateX(120px);opacity:0}}
+@keyframes b-in{from{transform:translateX(160px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes b-out{to{transform:translateX(160px);opacity:0}}
 @keyframes b-bob{50%{transform:translateY(-4px)}}
-@keyframes b-wave{50%{transform:rotate(-8deg)}}
 @keyframes b-say{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-@keyframes b-lift{50%{transform:rotate(-28deg)}100%{transform:rotate(-10deg)}}
-@keyframes b-pageflip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
-.card.turn{transform-origin:left center;animation:c-turn .42s ease-in both}
-.card.turn-in{animation:c-in .36s ease-out both}
-@keyframes c-turn{to{transform:perspective(900px) rotateY(-100deg);opacity:.2}}
-@keyframes c-in{from{transform:perspective(900px) rotateY(30deg);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.buddy,.buddy *,.card.turn,.card.turn-in{animation:none!important}}
+/* page turn: the old card is cut into hinged strips that bend like paper; the script keeps it in the devil's hand.
+   .leaf-wrap is its own 3D space so the page never draws over the devil. */
+.leaf-wrap{position:absolute;inset:0;z-index:2;pointer-events:none;perspective:1600px}
+.leaf{position:absolute;inset:0;transform-style:preserve-3d;--fade:1}
+.leaf-strip{position:absolute;top:0;left:0;height:100%;transform-origin:left center;transform-style:preserve-3d}
+.leaf-face{position:absolute;top:0;left:0;height:100%;width:calc(100% + 1px);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;opacity:var(--fade)}
+.leaf-face .card{inset:0 auto;cursor:default;box-shadow:none;transition:none}
+.leaf-face.back{transform:rotateY(180deg);background:#f3eedd repeating-linear-gradient(transparent 0 39px,#d9e3f0 39px 40px)}
+.leaf-shade{position:absolute;inset:0;z-index:2;background:#1c2a20;opacity:0}
+@media (prefers-reduced-motion:reduce){.buddy,.buddy *,.leaf,.leaf *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -357,27 +364,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
       </button>
       <button class="buddy" id="buddy" type="button" aria-label="ไปคำถัดไป" hidden>
       <span class="buddy-say">ต่อไป!</span>
-      <svg viewBox="0 0 80 120" width="70" height="105" aria-hidden="true">
-        <g class="b-legs" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none">
-          <path class="b-leg1" d="M33 92 L28 112 L22 113"/><path class="b-leg2" d="M47 92 L52 112 L58 113"/>
-        </g>
-        <path class="b-arm-l" d="M24 58 L10 70" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <g class="b-body">
-          <rect x="22" y="14" width="36" height="80" rx="9" fill="#f4f1e8" stroke="#cfc8b6" stroke-width="2"/>
-          <rect x="22" y="14" width="36" height="14" rx="7" fill="#ffd54a"/>
-          <circle cx="33" cy="46" r="3.4" fill="#263238"/><circle cx="47" cy="46" r="3.4" fill="#263238"/>
-          <circle cx="34.2" cy="44.8" r="1" fill="#fff"/><circle cx="48.2" cy="44.8" r="1" fill="#fff"/>
-          <circle cx="28" cy="54" r="3" fill="#f7a8b0" opacity=".8"/><circle cx="52" cy="54" r="3" fill="#f7a8b0" opacity=".8"/>
-          <path d="M34 56 Q40 62 46 56" stroke="#263238" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        </g>
-        <g class="b-arm-r">
-          <path d="M56 58 L70 50" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <g class="b-book" transform="translate(62 30)">
-            <path d="M0 4 L11 0 L11 22 L0 26 Z" fill="#4fc3f7" stroke="#263238" stroke-width="1.5"/>
-            <path class="b-page" d="M11 0 L22 4 L22 26 L11 22 Z" fill="#fffdf5" stroke="#263238" stroke-width="1.5"/>
-          </g>
-        </g>
-      </svg>
+      <span class="b-sprite" aria-hidden="true"></span>
     </button>
     <button class="speak" id="card-speak" aria-label="ฟังเสียง">🔊</button>
     </div>
@@ -649,25 +636,97 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
   }
   const buddy = $('buddy');
   let turning = false;
+  // devil sprite: 30 frames rendered in Blender, 40 ms each. HAND = the hand's centre in each frame (css px inside the frame).
+  // Frames 0-13 the hand holds the page; at 13 it lets go and the page swings on by itself; from 18 the devil grins.
+  const SPR = { n: 30, w: 150, ms: 40, release: 13, settle: 27 };
+  const HAND = [[35.93,79.02],[35.7,79.59],[35.28,80.65],[35.05,81.22],[34.77,81.22],[33.94,81.22],[32.56,81.22],[30.62,81.22],[28.13,81.22],[25.09,81.22],[21.5,81.22],[17.35,81.22],[12.65,81.22],[7.39,81.22]];
+  const PERSP = 1600, STRIPS = 10;
+  const BEND_HELD = 0.55, BEND_TRAIL = -0.5;   // total bend across the page (radians): bulges while held, edge trails while flying
+  let flipRaf = 0, curLeaf = null;
   function showBuddy(on) {
+    if (flipRaf) { cancelAnimationFrame(flipRaf); flipRaf = 0; turning = false; }
+    if (curLeaf) { curLeaf.remove(); curLeaf = null; }
     buddy.classList.remove('flip', 'out');
+    buddy.querySelector('.b-sprite').style.backgroundPosition = '';
     buddy.hidden = !on;
+  }
+  const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  // the old card, cut into hinged vertical strips; each strip hangs off the previous one
+  function buildLeaf(card, W) {
+    const sw = W / STRIPS, leaf = document.createElement('div'), strips = [];
+    leaf.className = 'leaf'; leaf.setAttribute('aria-hidden', 'true');
+    let parent = leaf;
+    for (let k = 0; k < STRIPS; k++) {
+      const s = document.createElement('div'); s.className = 'leaf-strip';
+      s.style.width = sw + 'px'; if (k) s.style.left = sw + 'px';
+      const front = document.createElement('div'); front.className = 'leaf-face';
+      const c = card.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      c.tabIndex = -1; c.style.left = (-k * sw) + 'px'; c.style.width = W + 'px';
+      const fs = document.createElement('i'); fs.className = 'leaf-shade';
+      front.append(c, fs);
+      const back = document.createElement('div'); back.className = 'leaf-face back';
+      const bs = document.createElement('i'); bs.className = 'leaf-shade'; back.append(bs);
+      s.append(front, back); parent.appendChild(s); parent = s;
+      strips.push({ s, fs, bs });
+    }
+    return { leaf, strips };
   }
   function turnPage() {
     if (turning) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { showBuddy(false); showCard(); return; }
     turning = true;
-    const card = $('card');
+    const card = $('card'), sp = buddy.querySelector('.b-sprite');
+    const cr = card.getBoundingClientRect(), br = sp.getBoundingClientRect();
+    const W = cr.width, ox = W / 2, sw = W / STRIPS;
+    const x0 = br.left + HAND[0][0] - cr.left;            // where the hand pinches the page, from the card's left edge
+    const hy = br.top + HAND[0][1] - cr.top;
+    const k0 = Math.min(STRIPS - 1, Math.floor(x0 / sw)), r0 = x0 - k0 * sw;
+    // screen x of the pinched point when the spine strip is turned by a and every hinge adds bend/(STRIPS-1)
+    const proj = (a, bend) => {
+      const kap = bend / (STRIPS - 1); let x = 0, z = 0;
+      for (let k = 0; k <= k0; k++) { const phi = a + kap * k, len = k < k0 ? sw : r0; x += len * Math.cos(phi); z += len * Math.sin(phi); }
+      return ox + (x - ox) * PERSP / (PERSP - z);
+    };
+    const bendHeld = ft => BEND_HELD * smooth(ft / 8);
+    const angleFor = (X, bend) => { let lo = 0, hi = Math.PI * 0.49; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (proj(m, bend) > X) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const held = HAND.map((h, f) => angleFor(x0 - (HAND[0][0] - h[0]), bendHeld(f)));
+    const aR = held[SPR.release], wR = held[SPR.release] - held[SPR.release - 1];   // angle and speed when the hand lets go
+    const span = SPR.settle - SPR.release, bR = bendHeld(SPR.release);
+    function poseAt(ft) {
+      if (ft <= SPR.release) { const f = Math.floor(ft); return [held[f], bendHeld(f)]; }   // locked to the drawn hand, frame by frame
+      const u = Math.min(1, (ft - SPR.release) / span);
+      const h00 = 2 * u * u * u - 3 * u * u + 1, h10 = u * u * u - 2 * u * u + u;
+      const a = aR * h00 + wR * span * h10 + Math.PI * (1 - h00);     // carries on at the same speed, eases to flat
+      const bend = u < 0.45 ? bR + (BEND_TRAIL - bR) * smooth(u / 0.45) : BEND_TRAIL * (1 - smooth((u - 0.45) / 0.55));
+      return [a, bend];
+    }
+    // cut the current card into bendable strips, put the next word underneath
+    const L = buildLeaf(card, W);
+    const wrap = document.createElement('div'); wrap.className = 'leaf-wrap';
+    wrap.style.perspectiveOrigin = '50% ' + hy + 'px';    // the pinched point does not drift up or down as the page comes forward
+    wrap.appendChild(L.leaf); card.after(wrap); curLeaf = wrap;
+    showCard();
     buddy.classList.add('flip');
-    setTimeout(() => card.classList.add('turn'), 200);
-    setTimeout(() => {
-      card.classList.remove('turn');
-      showCard();
-      card.classList.add('turn-in');
+    const t0 = performance.now();
+    const step = now => {
+      const ft = Math.max(0, (now - t0) / SPR.ms);
+      const f = Math.min(SPR.n - 1, Math.floor(ft));
+      sp.style.backgroundPosition = (-f * SPR.w) + 'px 0';
+      const [a, bend] = poseAt(ft), kap = bend / (STRIPS - 1);
+      L.strips.forEach((st, k) => {
+        st.s.style.transform = 'rotateY(' + (-(k ? kap : a)) + 'rad)';
+        const phi = a + kap * k;                              // light from the front: darker as a strip turns away
+        st.fs.style.opacity = (0.5 * (1 - Math.cos(Math.min(phi, Math.PI / 2)))).toFixed(3);
+        st.bs.style.opacity = (0.45 * Math.max(0, 1 + Math.cos(phi))).toFixed(3);
+      });
+      L.leaf.style.setProperty('--fade', Math.max(0, Math.min(1, (Math.PI - a) / 0.5)).toFixed(3));
+      if (ft < SPR.n + 8) { flipRaf = requestAnimationFrame(step); return; }
+      flipRaf = 0; wrap.remove(); curLeaf = null;
       buddy.classList.add('out');
-    }, 640);
-    setTimeout(() => { card.classList.remove('turn-in'); showBuddy(false); turning = false; }, 1050);
+      setTimeout(() => { showBuddy(false); turning = false; }, 350);
+    };
+    flipRaf = requestAnimationFrame(step);
   }
   buddy.addEventListener('click', e => { e.stopPropagation(); turnPage(); });
   $('card').addEventListener('click', () => {
