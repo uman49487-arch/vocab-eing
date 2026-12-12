@@ -593,8 +593,8 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('card-th').textContent = current ? current.th : '';
     $('card-th').hidden = true;
     const pt = posText(current);
-    $('card-pos').textContent = pt.abbr; $('card-pos').hidden = !pt.abbr;
-    $('card-pos-th').textContent = pt.th; $('card-pos-th').hidden = true;
+    $('card-pos').textContent = pt.th; $('card-pos').hidden = !pt.th;
+    $('card-pos-th').textContent = ''; $('card-pos-th').hidden = true;
     $('card-hint').hidden = false;
   }
   $('card').addEventListener('click', () => {
@@ -603,7 +603,6 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     th.hidden = !th.hidden;
     th.classList.remove('reveal'); void th.offsetWidth; if (!th.hidden) th.classList.add('reveal');
     $('card-hint').hidden = !th.hidden;
-    $('card-pos-th').hidden = th.hidden || !$('card-pos-th').textContent;
   });
   $('card-next').addEventListener('click', showCard);
 
