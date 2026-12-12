@@ -60,8 +60,14 @@
     const raw = Array.isArray(w.pos) ? w.pos : (typeof w.pos === 'string' ? w.pos.split(',') : []);
     const pos = [];
     for (const c of raw) { const k = String(c).trim(); if (POS_CODES.includes(k) && !pos.includes(k)) pos.push(k); }
-    return pos.length ? { en, th, pos } : { en, th };
+    const out = pos.length ? { en, th, pos } : { en, th };
+    if (w.lang === 'ja') out.lang = 'ja';
+    return out;
   }
+  function langOf(w) { return w && w.lang === 'ja' ? 'ja' : 'en'; }
+  function wordsFor(list, lang) { return (list || []).filter(w => langOf(w) === lang); }
+  const MIN_WORDS = { cards: 1, quiz: 4, match: 3, test: 4, write: 1 };
+  function needMore(mode, count) { return Math.max(0, (MIN_WORDS[mode] || 1) - (count || 0)); }
   const POS_CODES = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'det', 'int', 'num', 'aux', 'pv'];
 
   function parseSaved(text) {
@@ -195,5 +201,5 @@
     return { right: items.filter(x => x.ok).length, total: questions.length, items };
   }
 
-  return { POS_CODES, normalizeAnswer, editDistance, gradeTyped, letterDiff, makeMatchRound, makeTest, gradeTest, rankVoices, shuffle, createDeck, makeQuiz, mergeWords, validateCustom, parseSaved };
+  return { POS_CODES, langOf, wordsFor, MIN_WORDS, needMore, normalizeAnswer, editDistance, gradeTyped, letterDiff, makeMatchRound, makeTest, gradeTest, rankVoices, shuffle, createDeck, makeQuiz, mergeWords, validateCustom, parseSaved };
 });

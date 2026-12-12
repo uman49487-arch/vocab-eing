@@ -26,7 +26,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir site
-          cp index.html logic.js words.js pictures.js pos.js sw.js manifest.webmanifest site/
+          cp index.html logic.js pictures.js pos.js sw.js manifest.webmanifest site/
           cp -r icons site/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5

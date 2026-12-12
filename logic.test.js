@@ -74,27 +74,10 @@ test('parseSaved survives bad input', () => {
   assert.deepStrictEqual(L.parseSaved('[{"en":"a","th":"b"},{"en":""},5]'), [{ en: 'a', th: 'b' }]);
 });
 
-test('built-in word list is large, complete and has no duplicates', () => {
-  const { WORDS } = require('./words.js');
-  assert.ok(WORDS.length >= 900, 'only ' + WORDS.length);
-  const seen = new Set();
-  for (const w of WORDS) {
-    assert.ok(w.en && w.th, JSON.stringify(w));
-    const k = w.en.toLowerCase();
-    assert.ok(!seen.has(k), 'duplicate ' + k);
-    seen.add(k);
-  }
-});
-
-test('pictures: keys are lower case and most match built-in words', () => {
+test('pictures: keys are lower case', () => {
   const { PICS } = require('./pictures.js');
-  const { WORDS } = require('./words.js');
-  const set = new Set(WORDS.map(w => w.en.toLowerCase()));
-  const keys = Object.keys(PICS);
-  for (const k of keys) assert.strictEqual(k, k.toLowerCase());
-  const hit = keys.filter(k => set.has(k));
-  assert.ok(hit.length >= 300, 'only ' + hit.length + ' words have pictures');
-  console.log('# words with pictures:', hit.length, 'unused keys:', keys.filter(k => !set.has(k)).join(','));
+  for (const k of Object.keys(PICS)) assert.strictEqual(k, k.toLowerCase());
+  assert.ok(Object.keys(PICS).length >= 300);
 });
 
 test('rankVoices: only English, preferred accent and natural/enhanced voices first', () => {
@@ -169,11 +152,8 @@ test('makeTest: ask th reverses multiple choice; count capped by words', () => {
   for (const q of tf) assert.strictEqual(q.answer, q.shown === q.word.th);
 });
 
-test('pos: every built-in word has valid part-of-speech codes', () => {
+test('pos: suggestion list has valid codes', () => {
   const { POS, LABELS, posFor } = require('./pos.js');
-  const { WORDS } = require('./words.js');
-  const missing = WORDS.filter(w => !posFor(w.en)).map(w => w.en);
-  assert.deepStrictEqual(missing, []);
   for (const k in POS) for (const c of POS[k]) assert.ok(LABELS[c], k + ':' + c);
   assert.deepStrictEqual(posFor('Work'), ['v', 'n']);
   assert.deepStrictEqual(posFor('wake up'), ['pv']);
@@ -186,4 +166,28 @@ test('validateCustom keeps a valid part of speech and drops bad codes', () => {
   assert.deepStrictEqual(L.validateCustom({ en: 'go', th: 'ไป', pos: [] }), { en: 'go', th: 'ไป' });
   assert.deepStrictEqual(L.validateCustom({ en: 'go', th: 'ไป' }), { en: 'go', th: 'ไป' });
   assert.deepStrictEqual(L.parseSaved(JSON.stringify([{ en: 'a', th: 'b', pos: ['adj'] }])), [{ en: 'a', th: 'b', pos: ['adj'] }]);
+});
+
+test('language: words keep ja, default to en, and are filtered per language', () => {
+  assert.deepStrictEqual(L.validateCustom({ en: '猫', th: 'แมว', lang: 'ja' }), { en: '猫', th: 'แมว', lang: 'ja' });
+  assert.deepStrictEqual(L.validateCustom({ en: 'cat', th: 'แมว', lang: 'xx' }), { en: 'cat', th: 'แมว' });
+  const list = [{ en: 'cat', th: 'แมว' }, { en: '猫', th: 'แมว', lang: 'ja' }, { en: 'dog', th: 'หมา', lang: 'en' }];
+  assert.deepStrictEqual(L.wordsFor(list, 'en').map(w => w.en), ['cat', 'dog']);
+  assert.deepStrictEqual(L.wordsFor(list, 'ja').map(w => w.en), ['猫']);
+  assert.strictEqual(L.langOf(list[0]), 'en');
+  assert.deepStrictEqual(L.parseSaved(JSON.stringify([{ en: 'い', th: 'ดี', lang: 'ja' }])), [{ en: 'い', th: 'ดี', lang: 'ja' }]);
+});
+
+test('minimum words per mode', () => {
+  assert.strictEqual(L.needMore('cards', 0), 1);
+  assert.strictEqual(L.needMore('cards', 1), 0);
+  assert.strictEqual(L.needMore('quiz', 2), 2);
+  assert.strictEqual(L.needMore('match', 3), 0);
+  assert.strictEqual(L.needMore('test', 3), 1);
+});
+
+test('normalizeAnswer keeps Japanese characters', () => {
+  assert.strictEqual(L.normalizeAnswer(' ねこ。 '), 'ねこ');
+  assert.strictEqual(L.gradeTyped('ねこ', '猫') === 'wrong', true);
+  assert.strictEqual(L.gradeTyped('猫', ' 猫 '), 'right');
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ท่องศัพท์อังกฤษ</title>
+<title>ท่องศัพท์</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f4a3a">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ท่องศัพท์">
-<meta name="claude:search" content="A mobile flashcard and quiz app for memorising common English words with Thai meanings. Tap a big card to flip from the English word to its Thai meaning, or pick the right meaning from four choices. Words come in a fresh random order every time, you can add your own words and set your own background photo. Looks like lined notebook paper with handwritten words on a green chalkboard.">
+<meta name="claude:search" content="A mobile flashcard and quiz app where you type your own English or Japanese words with Thai meanings, kept in separate English and Japanese notebooks. Tap a big card to flip from the English word to its Thai meaning, or pick the right meaning from four choices. Words come in a fresh random order every time, you can add your own words and set your own background photo. Looks like lined notebook paper with handwritten words on a green chalkboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Itim&family=Sriracha&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Sriracha&family=Yomogi&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly coach, short Thai labels, nothing to read twice
    IDEA: lined notebook paper pinned on a classroom chalkboard
@@ -214,6 +214,14 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 .pos-pick button span{font-size:12px;opacity:.75}
 .pos-pick button[aria-pressed="true"]{background:#ffd84d;border-color:#c9a400;box-shadow:inset 0 2px 0 rgba(0,0,0,.12)}
 .mine-pos{font-weight:400;font-size:.8em;opacity:.7}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-4px 0 12px}
+.langs button{font:inherit;font-size:16px;padding:8px;border-radius:12px;border:2px dashed rgba(255,255,255,.35);background:transparent;color:#fffdf5;cursor:pointer}
+.langs button[aria-pressed="true"]{background:#fffdf5;color:#2b3a4a;border:2px solid #fffdf5;box-shadow:3px 4px 0 rgba(0,0,0,.25)}
+.need-box{display:none;text-align:center}
+.need-msg{font-size:18px;margin:6px 0 14px}
+.view.need > *:not(.need-box){display:none !important}
+.view.need > .need-box{display:block}
+body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-ja .t-prompt.en,body.lang-ja #w-input,body.lang-ja .mine .w strong{font-family:Yomogi,"Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
 </style>
 </head>
 <body>
@@ -298,9 +306,13 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 <div class="bgimg" id="bgimg" aria-hidden="true"></div>
 <div class="app">
   <header>
-    <h1>ท่องศัพท์อังกฤษ</h1>
+    <h1>ท่องศัพท์</h1>
     <span class="count" id="count"></span>
   </header>
+  <div class="langs" role="group" aria-label="เลือกภาษา">
+    <button type="button" data-lang="en" aria-pressed="true">🇬🇧 อังกฤษ</button>
+    <button type="button" data-lang="ja" aria-pressed="false">🇯🇵 ญี่ปุ่น</button>
+  </div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-cards" aria-selected="true" data-view="cards">บัตรคำ</button>
     <button role="tab" id="tab-quiz" aria-selected="false" data-view="quiz">เลือกตอบ</button>
@@ -345,7 +357,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     <div class="m-start" id="m-start">
       <div class="qword m-intro">
         <div class="en">จับคู่ให้ไว</div>
-        <p class="m-sub">แตะคำอังกฤษ แล้วแตะคำแปลที่คู่กัน ครั้งละ 6 คู่ จับคู่ผิดบวกเวลา 1 วินาที</p>
+        <p class="m-sub" id="m-sub">แตะคำอังกฤษ แล้วแตะคำแปลที่คู่กัน ครั้งละ 6 คู่ จับคู่ผิดบวกเวลา 1 วินาที</p>
         <p class="m-best" id="m-best">ยังไม่มีสถิติ</p>
       </div>
       <button class="big" id="m-go" style="width:100%">เริ่มเกม</button>
@@ -430,7 +442,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 
   <section class="view" id="view-add" hidden>
     <form class="panel" id="add-form" novalidate>
-      <h2>เพิ่มคำของคุณ</h2>
+      <h2 id="add-title">เพิ่มคำภาษาอังกฤษ</h2>
       <label for="add-en">คำภาษาอังกฤษ</label>
       <input id="add-en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="เช่น receipt">
       <label for="add-th">คำแปลไทย</label>
@@ -442,7 +454,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     </form>
     <div class="panel">
       <h2>คำที่คุณเพิ่ม (<span id="mine-n">0</span>)</h2>
-      <p class="empty" id="mine-empty">ยังไม่มีคำที่เพิ่มเอง ถ้าพิมพ์คำที่มีในแอปอยู่แล้ว คำแปลของคุณจะใช้แทนของเดิม</p>
+      <p class="empty" id="mine-empty">ยังไม่มีคำในภาษานี้ เริ่มพิมพ์คำแรกด้านบนได้เลย</p>
       <ul class="mine" id="mine"></ul>
     </div>
     <div class="panel" id="voice-panel">
@@ -458,11 +470,11 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
       </div>
       <details id="phone-voice">
         <summary>เสียงของมือถือ (ใช้เมื่อเสียงคุณภาพสูงใช้ไม่ได้)</summary>
-        <label>สำเนียง</label>
+        <div id="accent-row"><label>สำเนียง</label>
         <div class="seg two" id="accent-seg">
           <button type="button" data-v="en-US" aria-pressed="true">อเมริกัน</button>
           <button type="button" data-v="en-GB" aria-pressed="false">อังกฤษ</button>
-        </div>
+        </div></div>
         <label for="voice-sel">เสียงในเครื่อง (เรียงจากชัดที่สุด)</label>
         <select id="voice-sel"></select>
       </details>
@@ -484,16 +496,18 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 </div>
 
 <script src="logic.js"></script>
-<script src="words.js"></script>
 <script src="pictures.js"></script>
 <script src="pos.js"></script>
 <script>
 {
   const L = window.VocabLogic;
-  const BUILT_IN = window.WORDS || [];
   const LS_KEY = 'vocab.custom.v1';
+  const LANG_KEY = 'vocab.lang.v1';
+  const LN = { en: 'อังกฤษ', ja: 'ญี่ปุ่น' };
+  let lang = 'en';
+  try { if (localStorage.getItem(LANG_KEY) === 'ja') lang = 'ja'; } catch (e) {}
   const PICS = window.PICS || {};
-  const picFor = (w) => (w && PICS[w.en.toLowerCase()]) || '';
+  const picFor = (w) => (w && L.langOf(w) === 'en' && PICS[w.en.toLowerCase()]) || '';
   function setPic(el, w) { const p = picFor(w); el.textContent = p; el.hidden = !p; }
   const $ = (id) => document.getElementById(id);
 
@@ -501,7 +515,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
   let all = [];
   let cardDeck, quizDeck, matchDeck, writeDeck;
   let db = null, uid = null;
-  let quiz = null, score = { right: 0, total: 0 };
+  let quiz = null, score = { right: 0, total: 0 }, started = false;
 
   function readLocal() {
     try { return L.parseSaved(localStorage.getItem(LS_KEY)).map((w, i) => ({ id: 'l' + i + '-' + w.en.toLowerCase(), ...w })); }
@@ -512,21 +526,73 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
   }
 
   function rebuild(resetDecks) {
-    all = L.mergeWords(BUILT_IN, custom.map(w => L.validateCustom(w)).filter(Boolean));
+    all = L.wordsFor(custom.map(w => L.validateCustom(w)).filter(Boolean), lang);
     $('count').textContent = all.length.toLocaleString('th-TH') + ' คำ';
+    refreshNeed();
     if (resetDecks || !cardDeck) {
       cardDeck = L.createDeck(all);
       quizDeck = L.createDeck(all);
       matchDeck = L.createDeck(all);
       writeDeck = L.createDeck(all);
+      if (started) { // refresh screens that were drawn from the old list
+        showCard(); quiz = null; if (!$('view-quiz').hidden) showQuiz();
+        wq = null; if (!$('view-write').hidden) nextWrite();
+      }
     }
     renderMine();
   }
 
+  // ---------- not enough words yet ----------
+  const NEED_TEXT = { cards: 'ท่องบัตรคำ', quiz: 'เล่นเลือกตอบ', match: 'เล่นจับคู่', test: 'ทำข้อสอบ', write: 'ฝึกพิมพ์คำ' };
+  ['cards', 'quiz', 'match', 'test', 'write'].forEach(v => {
+    const box = document.createElement('div'); box.className = 'need-box panel'; box.id = 'need-' + v;
+    const msg = document.createElement('p'); msg.className = 'need-msg';
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'big'; go.textContent = '➕ ไปเพิ่มคำ';
+    go.addEventListener('click', () => $('tab-add').click());
+    box.append(msg, go); $('view-' + v).prepend(box);
+  });
+  function refreshNeed() {
+    ['cards', 'quiz', 'match', 'test', 'write'].forEach(v => {
+      const n = L.needMore(v, all.length), view = $('view-' + v);
+      view.classList.toggle('need', n > 0);
+      if (n > 0) view.querySelector('.need-msg').textContent = all.length === 0
+        ? 'ยังไม่มีคำภาษา' + LN[lang] + ' เพิ่มคำของคุณก่อน แล้วแอปจะเอาคำไปสุ่มในทุกโหมดให้'
+        : 'เพิ่มคำภาษา' + LN[lang] + 'อีก ' + n + ' คำ จึงจะ' + NEED_TEXT[v] + 'ได้';
+    });
+  }
+
+  // ---------- language ----------
+  function applyLangText() {
+    document.body.classList.toggle('lang-ja', lang === 'ja');
+    document.documentElement.lang = lang === 'ja' ? 'th' : 'th';
+    document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    $('m-sub').textContent = 'แตะคำ' + LN[lang] + ' แล้วแตะคำแปลที่คู่กัน ครั้งละ 6 คู่ จับคู่ผิดบวกเวลา 1 วินาที';
+    $('t-ask').querySelector('[data-v=en]').textContent = LN[lang] + ' → ไทย';
+    $('t-ask').querySelector('[data-v=th]').textContent = 'ไทย → ' + LN[lang];
+    $('w-input').placeholder = 'พิมพ์คำภาษา' + LN[lang]; $('w-input').setAttribute('aria-label', 'คำตอบภาษา' + LN[lang]);
+    document.querySelector('label[for=add-en]').textContent = 'คำภาษา' + LN[lang];
+    $('add-en').placeholder = lang === 'ja' ? 'เช่น 猫' : 'เช่น receipt';
+    $('add-th').placeholder = lang === 'ja' ? 'เช่น แมว' : 'เช่น ใบเสร็จ';
+    $('add-title').textContent = 'เพิ่มคำภาษา' + LN[lang];
+    $('accent-row').hidden = lang === 'ja';
+  }
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    applyLangText();
+    rebuild(true);
+    score = { right: 0, total: 0 }; $('q-score').textContent = 'ถูก 0 จาก 0 ข้อ';
+    wScore = { right: 0, total: 0 };
+    stopMatchTimer(); $('m-play').hidden = true; showMatchStart();
+    $('t-run').hidden = true; $('t-result').hidden = true; $('t-setup').hidden = false;
+    loadVoices();
+  }
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
   // ---------- flashcards ----------
   let current = null;
   function posText(w) {
-    const P = window.VocabPOS, pos = (P && w) ? ((w.pos && w.pos.length) ? w.pos : P.posFor(w.en)) : null;
+    const P = window.VocabPOS, pos = (P && w && w.pos && w.pos.length) ? w.pos : null;
     if (!pos) return { abbr: '', th: '' };
     return { abbr: pos.map(c => P.LABELS[c][0]).join(' · '), th: pos.map(c => P.LABELS[c][0] + ' ' + P.LABELS[c][1]).join(' · ') };
   }
@@ -758,7 +824,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     tOpts.types = [...$('t-types').querySelectorAll('button')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v);
   }));
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  const TYPE_LABEL = { mc: 'เลือกคำตอบที่ถูก', tf: 'คำแปลนี้ถูกหรือผิด', written: 'พิมพ์คำภาษาอังกฤษ' };
+  const TYPE_LABEL = { mc: 'เลือกคำตอบที่ถูก', tf: 'คำแปลนี้ถูกหรือผิด', written: 'พิมพ์คำภาษา' };
   function tProgress() {
     const n = tAns.filter((a, i) => tQs[i].type === 'written' ? (a || '').trim() : a !== undefined).length;
     $('t-progress').textContent = 'ตอบแล้ว ' + n + ' จาก ' + tQs.length + ' ข้อ';
@@ -769,7 +835,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     const list = $('t-list'); list.innerHTML = '';
     tQs.forEach((q, i) => {
       const li = el('li', 't-q');
-      li.appendChild(el('div', 't-head', TYPE_LABEL[q.type]));
+      li.appendChild(el('div', 't-head', TYPE_LABEL[q.type] + (q.type === 'written' ? LN[lang] : '')));
       if (q.type === 'mc') {
         li.appendChild(el('div', 't-prompt' + (tOpts.ask === 'en' ? ' en' : ''), q.prompt));
         const box = el('div', 't-opts');
@@ -794,7 +860,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
       } else {
         li.appendChild(el('div', 't-prompt', q.prompt));
         const inp = el('input'); inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'none'); inp.spellcheck = false;
-        inp.placeholder = 'พิมพ์คำอังกฤษ'; inp.setAttribute('aria-label', 'คำตอบข้อ ' + (i + 1));
+        inp.placeholder = 'พิมพ์คำ' + LN[lang]; inp.setAttribute('aria-label', 'คำตอบข้อ ' + (i + 1));
         inp.addEventListener('input', () => { tAns[i] = inp.value; tProgress(); });
         li.appendChild(inp);
       }
@@ -856,7 +922,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
   }
   function loadVoices() {
     if (!canSpeak) return;
-    ranked = L.rankVoices(speechSynthesis.getVoices(), vset.accent);
+    ranked = lang === 'ja' ? speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)) : L.rankVoices(speechSynthesis.getVoices(), vset.accent);
     const sel = $('voice-sel'); sel.innerHTML = '';
     const auto = document.createElement('option'); auto.value = ''; auto.textContent = ranked.length ? 'อัตโนมัติ (' + ranked[0].name + ')' : 'อัตโนมัติ';
     sel.appendChild(auto);
@@ -870,7 +936,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
       if (!ranked.length) loadVoices();
       const u = new SpeechSynthesisUtterance(text);
       const v = ranked.find(x => (x.voiceURI || x.name) === vset.voice) || ranked[0] || null;
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = vset.accent;
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'ja' ? 'ja-JP' : vset.accent;
       u.rate = RATE;
       setPlaying(btn);
       u.onend = u.onerror = () => setPlaying(null);
@@ -882,7 +948,7 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     if (!text) return;
     if (tts) {
       setPlaying(btn);
-      tts.speak(text, { voice: vset.cvoice, language: 'en', rate: RATE }).catch(err => {
+      tts.speak(text, { voice: vset.cvoice, language: lang, rate: RATE }).catch(err => {
         const code = err && err.code;
         if (code === 'not_granted') { tts = null; showVoiceMode(); }
         if (code === 'viewer_stopped' || code === 'busy' || code === 'rate_limited') { setPlaying(null); if (code === 'rate_limited') $('voice-msg').textContent = 'ฟังถี่เกินไป รอสักครู่แล้วลองใหม่'; return; }
@@ -922,9 +988,9 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     mark();
   }
   bindSeg('accent-seg', 'accent', () => { vset.voice = ''; saveV(); loadVoices(); });
-  bindSeg('cvoice-seg', 'cvoice', () => speak('Hello! Let\'s learn English.', null));
+  bindSeg('cvoice-seg', 'cvoice', () => speak(lang === 'ja' ? 'こんにちは。一緒に日本語を勉強しましょう。' : 'Hello! Let\'s learn English.', null));
   $('voice-sel').addEventListener('change', e => { vset.voice = e.target.value; saveV(); });
-  $('voice-test').addEventListener('click', e => { $('voice-msg').textContent = ''; speak('Hello! This is how I read your English words.', e.currentTarget); });
+  $('voice-test').addEventListener('click', e => { $('voice-msg').textContent = ''; speak(lang === 'ja' ? 'こんにちは。日本語の単語をこの声で読みます。' : 'Hello! This is how I read your English words.', e.currentTarget); });
 
   // ---------- tabs ----------
   document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click', () => {
@@ -940,9 +1006,10 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
   function renderMine() {
     const ul = $('mine');
     ul.innerHTML = '';
-    $('mine-n').textContent = custom.length;
-    $('mine-empty').hidden = custom.length > 0;
-    custom.slice().reverse().forEach(w => {
+    const mine = custom.filter(w => L.langOf(w) === lang);
+    $('mine-n').textContent = mine.length;
+    $('mine-empty').hidden = mine.length > 0;
+    mine.slice().reverse().forEach(w => {
       const li = document.createElement('li');
       const d = document.createElement('div'); d.className = 'w';
       const s = document.createElement('strong'); s.textContent = w.en;
@@ -956,15 +1023,15 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
       li.append(d, del); ul.appendChild(li);
     });
   }
-  function docId(en) { return 'w_' + Array.from(en.toLowerCase()).map(c => /[a-z0-9]/.test(c) ? c : '_' + c.codePointAt(0).toString(16)).join('').slice(0, 120); }
+  function docId(en, lg) { return 'w_' + (lg === 'ja' ? 'ja_' : '') + Array.from(en.toLowerCase()).map(c => /[a-z0-9]/.test(c) ? c : '_' + c.codePointAt(0).toString(16)).join('').slice(0, 120); }
 
   async function saveWord(w) {
-    const id = docId(w.en);
-    custom = custom.filter(x => x.en.toLowerCase() !== w.en.toLowerCase());
+    const id = docId(w.en, w.lang);
+    custom = custom.filter(x => !(x.en.toLowerCase() === w.en.toLowerCase() && L.langOf(x) === L.langOf(w)));
     custom.push(Object.assign({ id }, w));
     writeLocal(); rebuild(true);
     if (db && uid) {
-      try { await db.collection('data/users/' + uid).doc(id).set({ en: w.en, th: w.th, pos: (w.pos || []).join(','), at: Date.now() }); }
+      try { await db.collection('data/users/' + uid).doc(id).set({ en: w.en, th: w.th, pos: (w.pos || []).join(','), lang: L.langOf(w), at: Date.now() }); }
       catch (e) { setMsg('บันทึกไว้ในเครื่องนี้แล้ว (บันทึกออนไลน์ไม่สำเร็จ)', 'err'); return false; }
     }
     return true;
@@ -978,8 +1045,8 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 
   $('add-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const w = L.validateCustom({ en: $('add-en').value, th: $('add-th').value, pos: pickedPos() });
-    if (!w) { setMsg('กรุณากรอกทั้งคำอังกฤษและคำแปล', 'err'); return; }
+    const w = L.validateCustom({ en: $('add-en').value, th: $('add-th').value, pos: pickedPos(), lang });
+    if (!w) { setMsg('กรุณากรอกทั้งคำ' + LN[lang] + 'และคำแปล', 'err'); return; }
     const existed = all.some(x => x.en.toLowerCase() === w.en.toLowerCase());
     const ok = await saveWord(w);
     if (ok) setMsg(existed ? 'อัปเดตคำแปลของ “' + w.en + '” แล้ว' : 'เพิ่ม “' + w.en + '” แล้ว', 'ok');
@@ -1002,8 +1069,8 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
     $('add-en').addEventListener('input', () => {
       if (posTouched) return;
       const k = $('add-en').value.trim().toLowerCase();
-      const own = custom.find(x => x.en.toLowerCase() === k);
-      setPicked((own && own.pos) || (window.VocabPOS && window.VocabPOS.posFor(k)) || []);
+      const own = custom.find(x => x.en.toLowerCase() === k && L.langOf(x) === lang);
+      setPicked((own && own.pos) || (lang === 'en' && window.VocabPOS && window.VocabPOS.posFor(k)) || []);
     });
   })();
   function pickedPos() { return Array.from(document.querySelectorAll('#add-pos button[aria-pressed="true"]')).map(b => b.dataset.code); }
@@ -1091,8 +1158,11 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 
   // ---------- start ----------
   custom = readLocal();
+  applyLangText();
   rebuild(true);
   showCard();
+  started = true;
+  if (!custom.length) $('tab-add').click();
   $('store-note').textContent = 'คำที่เพิ่มถูกเก็บไว้ในเครื่องนี้';
 
   (async () => {
@@ -1109,8 +1179,8 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
       const remoteKeys = new Set(remote.map(w => w.en.toLowerCase()));
       for (const w of custom) {
         if (!remoteKeys.has(w.en.toLowerCase())) {
-          const rid = docId(w.en);
-          try { await db.collection('data/users/' + uid).doc(rid).set({ en: w.en, th: w.th, pos: (w.pos || []).join(','), at: Date.now() }); remote.push(Object.assign({}, w, { id: rid })); } catch (e) {}
+          const rid = docId(w.en, w.lang);
+          try { await db.collection('data/users/' + uid).doc(rid).set({ en: w.en, th: w.th, pos: (w.pos || []).join(','), lang: L.langOf(w), at: Date.now() }); remote.push(Object.assign({}, w, { id: rid })); } catch (e) {}
         }
       }
       custom = remote; writeLocal(); rebuild(true);
