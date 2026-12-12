@@ -1,0 +1,26 @@
+feature,area,priority,original,clone,notes
+Flashcards: flip English to Thai,flashcards,must,yes,yes,already built
+Random order every session,core,must,partial,yes,our rule: equal chance; Quizlet has shuffle option
+Match: 6 pairs per game from random words,match,must,yes,yes,source 1
+Match: running timer,match,must,yes,yes,source 1
+Match: wrong pair adds 1 second,match,must,yes,yes,source 1
+Match: best time kept,match,should,yes,yes,source 1 high scores
+Match: play again,match,must,yes,yes,source 1
+Test: choose number of questions,test,must,yes,yes,source 2
+Test: choose question types,test,must,yes,yes,source 2
+Test: multiple choice questions,test,must,yes,yes,source 2
+Test: true/false questions,test,must,yes,yes,source 2
+Test: written questions,test,must,yes,yes,source 2
+Test: answer with English or Thai,test,should,yes,yes,source 2 (guess on exact label)
+Test: score and review of wrong answers,test,must,yes,yes,source 2
+Test: timer,test,could,yes,no,not built: user did not ask for a timer; could add
+Write: see Thai and type English,write,must,yes,yes,sources 3 4
+Write: forgive case and extra spaces,write,must,partial,yes,guess for Quizlet; our call
+Write: accept a one-letter typo as almost right,write,should,partial,yes,guess for Quizlet; our call
+Write: I was right override,write,could,yes,yes,guess
+Spell: hear the word and type it,spell,should,yes,yes,source 3 (web only in Quizlet)
+Spell: show which letters were wrong,spell,could,yes,yes,guess
+Learn: repeat wrong answers until known,learn,could,yes,skip,owner asked: no weighting of wrong answers
+Starred terms,core,could,yes,skip,no star system in our app
+Shared sets / classes / live sessions,social,could,yes,skip,their network
+AI tutor and AI practice tests,ai,could,yes,skip,their service
