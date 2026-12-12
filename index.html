@@ -238,6 +238,8 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
   padding:6px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25);animation:b-say .3s .45s both}
 .buddy.flip .buddy-say{animation:none;opacity:0}
 .buddy:not(.ready) .buddy-say{display:none}
+/* the devil waves from the "add your words first" box too */
+.need-devil{display:block;width:150px;height:180px;margin:0 auto 6px;background:url(img/devil_pull_smile.webp) -4350px 0/4500px 180px no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));animation:b-bob 1.6s ease-in-out infinite}
 .buddy.out{animation:b-out .35s ease-in both}
 @keyframes b-in{from{transform:translateX(160px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes b-out{to{transform:translateX(160px);opacity:0}}
@@ -577,7 +579,8 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     const msg = document.createElement('p'); msg.className = 'need-msg';
     const go = document.createElement('button'); go.type = 'button'; go.className = 'big'; go.textContent = '➕ ไปเพิ่มคำ';
     go.addEventListener('click', () => $('tab-add').click());
-    box.append(msg, go); $('view-' + v).prepend(box);
+    const dv = document.createElement('span'); dv.className = 'need-devil'; dv.setAttribute('aria-hidden', 'true');
+    box.append(dv, msg, go); $('view-' + v).prepend(box);
   });
   function refreshNeed() {
     ['cards', 'quiz', 'match', 'test', 'write'].forEach(v => {
@@ -635,7 +638,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('card-pos-th').textContent = ''; $('card-pos-th').hidden = true;
     $('card-hint').hidden = false;
     const bd = $('buddy');                       // the devil always stands on the card; says "ต่อไป!" once the meaning shows
-    if (!bd.classList.contains('flip')) bd.hidden = !current;
+    if (!bd.classList.contains('flip')) bd.hidden = false;   // shown even before any word is added
     bd.classList.remove('ready');
   }
   const buddy = $('buddy');
@@ -727,7 +730,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
       L.leaf.style.setProperty('--fade', Math.max(0, Math.min(1, (Math.PI - a) / 0.5)).toFixed(3));
       if (ft < SPR.n + 8) { flipRaf = requestAnimationFrame(step); return; }
       flipRaf = 0; wrap.remove(); curLeaf = null;
-      showBuddy(!!current); turning = false;
+      showBuddy(true); turning = false;
     };
     flipRaf = requestAnimationFrame(step);
   }
