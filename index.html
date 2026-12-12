@@ -237,6 +237,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
 .buddy-say{position:absolute;right:30px;top:-18px;background:#fffdf5;color:#263238;font:700 14px/1 Itim,system-ui;
   padding:6px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25);animation:b-say .3s .45s both}
 .buddy.flip .buddy-say{animation:none;opacity:0}
+.buddy:not(.ready) .buddy-say{display:none}
 .buddy.out{animation:b-out .35s ease-in both}
 @keyframes b-in{from{transform:translateX(160px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes b-out{to{transform:translateX(160px);opacity:0}}
@@ -633,6 +634,9 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('card-pos').textContent = pt.th; $('card-pos').hidden = !pt.th;
     $('card-pos-th').textContent = ''; $('card-pos-th').hidden = true;
     $('card-hint').hidden = false;
+    const bd = $('buddy');                       // the devil always stands on the card; says "ต่อไป!" once the meaning shows
+    if (!bd.classList.contains('flip')) bd.hidden = !current;
+    bd.classList.remove('ready');
   }
   const buddy = $('buddy');
   let turning = false;
@@ -674,7 +678,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
   function turnPage() {
     if (turning) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { showBuddy(false); showCard(); return; }
+    if (reduce) { showCard(); return; }
     turning = true;
     const card = $('card'), sp = buddy.querySelector('.b-sprite');
     const cr = card.getBoundingClientRect(), br = sp.getBoundingClientRect();
@@ -723,8 +727,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
       L.leaf.style.setProperty('--fade', Math.max(0, Math.min(1, (Math.PI - a) / 0.5)).toFixed(3));
       if (ft < SPR.n + 8) { flipRaf = requestAnimationFrame(step); return; }
       flipRaf = 0; wrap.remove(); curLeaf = null;
-      buddy.classList.add('out');
-      setTimeout(() => { showBuddy(false); turning = false; }, 350);
+      showBuddy(!!current); turning = false;
     };
     flipRaf = requestAnimationFrame(step);
   }
@@ -735,7 +738,7 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     th.hidden = !th.hidden;
     th.classList.remove('reveal'); void th.offsetWidth; if (!th.hidden) th.classList.add('reveal');
     $('card-hint').hidden = !th.hidden;
-    showBuddy(!th.hidden);
+    buddy.classList.toggle('ready', !th.hidden);
   });
   $('card-next').addEventListener('click', () => { if (!buddy.hidden) turnPage(); else showCard(); });
 
