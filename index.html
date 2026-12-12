@@ -219,6 +219,32 @@ select{width:100%;font:16px inherit;min-height:48px;border-radius:12px;border:2p
 .view.need > *:not(.need-box){display:none !important}
 .view.need > .need-box{display:block}
 body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-ja .t-prompt.en,body.lang-ja #w-input,body.lang-ja .mine .w strong{font-family:Yomogi,"Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
+
+/* chalk buddy: walks to the card corner after reveal, turns the page */
+.buddy{position:absolute;right:-6px;bottom:-14px;z-index:3;background:none;border:0;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;animation:b-in .55s cubic-bezier(.3,1.4,.5,1) both}
+.buddy[hidden]{display:none}
+.buddy svg{display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));animation:b-bob 1.6s ease-in-out .6s infinite}
+.buddy-say{position:absolute;right:58px;top:6px;background:#fffdf5;color:#263238;font:700 14px/1 Itim,system-ui;
+  padding:6px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25);animation:b-say .3s .45s both}
+.b-arm-r{transform-origin:56px 58px;animation:b-wave 1.6s ease-in-out .6s infinite}
+.b-page{transform-origin:11px 13px;transform-box:view-box}
+.buddy.flip .b-arm-r{animation:b-lift .5s ease both}
+.buddy.flip .b-page{animation:b-pageflip .5s ease both}
+.buddy.flip .buddy-say{opacity:0}
+.buddy.out{animation:b-out .35s ease-in both}
+@keyframes b-in{from{transform:translateX(120px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes b-out{to{transform:translateX(120px);opacity:0}}
+@keyframes b-bob{50%{transform:translateY(-4px)}}
+@keyframes b-wave{50%{transform:rotate(-8deg)}}
+@keyframes b-say{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes b-lift{50%{transform:rotate(-28deg)}100%{transform:rotate(-10deg)}}
+@keyframes b-pageflip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+.card.turn{transform-origin:left center;animation:c-turn .42s ease-in both}
+.card.turn-in{animation:c-in .36s ease-out both}
+@keyframes c-turn{to{transform:perspective(900px) rotateY(-100deg);opacity:.2}}
+@keyframes c-in{from{transform:perspective(900px) rotateY(30deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.buddy,.buddy *,.card.turn,.card.turn-in{animation:none!important}}
 </style>
 </head>
 <body>
@@ -329,7 +355,31 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
         <span class="pos-th" id="card-pos-th" hidden></span>
         <span class="hint" id="card-hint">แตะเพื่อดูคำแปล</span>
       </button>
-      <button class="speak" id="card-speak" aria-label="ฟังเสียง">🔊</button>
+      <button class="buddy" id="buddy" type="button" aria-label="ไปคำถัดไป" hidden>
+      <span class="buddy-say">ต่อไป!</span>
+      <svg viewBox="0 0 80 120" width="70" height="105" aria-hidden="true">
+        <g class="b-legs" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none">
+          <path class="b-leg1" d="M33 92 L28 112 L22 113"/><path class="b-leg2" d="M47 92 L52 112 L58 113"/>
+        </g>
+        <path class="b-arm-l" d="M24 58 L10 70" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <g class="b-body">
+          <rect x="22" y="14" width="36" height="80" rx="9" fill="#f4f1e8" stroke="#cfc8b6" stroke-width="2"/>
+          <rect x="22" y="14" width="36" height="14" rx="7" fill="#ffd54a"/>
+          <circle cx="33" cy="46" r="3.4" fill="#263238"/><circle cx="47" cy="46" r="3.4" fill="#263238"/>
+          <circle cx="34.2" cy="44.8" r="1" fill="#fff"/><circle cx="48.2" cy="44.8" r="1" fill="#fff"/>
+          <circle cx="28" cy="54" r="3" fill="#f7a8b0" opacity=".8"/><circle cx="52" cy="54" r="3" fill="#f7a8b0" opacity=".8"/>
+          <path d="M34 56 Q40 62 46 56" stroke="#263238" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </g>
+        <g class="b-arm-r">
+          <path d="M56 58 L70 50" stroke="#f4f1e8" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <g class="b-book" transform="translate(62 30)">
+            <path d="M0 4 L11 0 L11 22 L0 26 Z" fill="#4fc3f7" stroke="#263238" stroke-width="1.5"/>
+            <path class="b-page" d="M11 0 L22 4 L22 26 L11 22 Z" fill="#fffdf5" stroke="#263238" stroke-width="1.5"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <button class="speak" id="card-speak" aria-label="ฟังเสียง">🔊</button>
     </div>
     <div class="actions">
       <button class="big" id="card-next">คำถัดไป →</button>
@@ -597,14 +647,38 @@ body.lang-ja .card .en,body.lang-ja .qword .en,body.lang-ja .tile.en,body.lang-j
     $('card-pos-th').textContent = ''; $('card-pos-th').hidden = true;
     $('card-hint').hidden = false;
   }
+  const buddy = $('buddy');
+  let turning = false;
+  function showBuddy(on) {
+    buddy.classList.remove('flip', 'out');
+    buddy.hidden = !on;
+  }
+  function turnPage() {
+    if (turning) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { showBuddy(false); showCard(); return; }
+    turning = true;
+    const card = $('card');
+    buddy.classList.add('flip');
+    setTimeout(() => card.classList.add('turn'), 200);
+    setTimeout(() => {
+      card.classList.remove('turn');
+      showCard();
+      card.classList.add('turn-in');
+      buddy.classList.add('out');
+    }, 640);
+    setTimeout(() => { card.classList.remove('turn-in'); showBuddy(false); turning = false; }, 1050);
+  }
+  buddy.addEventListener('click', e => { e.stopPropagation(); turnPage(); });
   $('card').addEventListener('click', () => {
     const th = $('card-th');
     if (!current) return;
     th.hidden = !th.hidden;
     th.classList.remove('reveal'); void th.offsetWidth; if (!th.hidden) th.classList.add('reveal');
     $('card-hint').hidden = !th.hidden;
+    showBuddy(!th.hidden);
   });
-  $('card-next').addEventListener('click', showCard);
+  $('card-next').addEventListener('click', () => { if (!buddy.hidden) turnPage(); else showCard(); });
 
   // ---------- quiz ----------
   function showQuiz() {
